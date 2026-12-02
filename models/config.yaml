@@ -1,0 +1,46 @@
+# Model endpoints. Keys MUST match the keys used under `model_variants` in registry/prompts/*.yaml.
+# Fill in `hardware` and confirm `quantisation` (run `ollama show <tag>`) - the report must record both.
+# Ollama tags below are my best understanding; check availability with `ollama list` / ollama.com/library.
+models:
+  qwen3-8b:                         # Qwen family
+    family: qwen
+    provider: ollama
+    model: "qwen3:8b"
+    base_url: "http://localhost:11434"
+    quantisation: "Q4_K_M (Ollama default - confirm)"
+    hardware: "FILL: e.g. laptop, 16 GB RAM, CPU only / GPU model"
+    price_per_1m_tokens: {input: 0.0, output: 0.0}     # local = no API cost
+  deepseek-r1-distill-qwen-7b:      # DeepSeek family (R1 distilled into Qwen-7B)
+    family: deepseek
+    provider: ollama
+    model: "deepseek-r1:7b"
+    base_url: "http://localhost:11434"
+    quantisation: "Q4_K_M (Ollama default - confirm)"
+    hardware: "FILL"
+    price_per_1m_tokens: {input: 0.0, output: 0.0}
+  gpt-oss-20b:
+    family: gpt-oss
+    provider: openai_compat
+    base_url: "https://api.groq.com/openai/v1"
+    model: "openai/gpt-oss-20b"
+    api_key_env: "GROQ_API_KEY"
+    quantisation: "not disclosed by provider"
+    hardware: "hosted by Groq"
+    price_per_1m_tokens: {input: 0.0, output: 0.0}
+  # ---- optional: a hosted open-weight endpoint instead of a local model (record the provider!) ----
+  # qwen3-8b-hosted:
+  #   family: qwen
+  #   provider: openai_compat
+  #   base_url: "https://api.example-provider.com/v1"
+  #   model: "provider-specific-model-id"
+  #   api_key_env: "PROVIDER_API_KEY"
+  #   price_per_1m_tokens: {input: 0.05, output: 0.10}
+  # ---- harness smoke test only; results from `mock` must NEVER appear in the report ----
+  mock:
+    family: mock
+    provider: mock
+    noise: false
+  mock-noisy:
+    family: mock
+    provider: mock
+    noise: true

@@ -1,0 +1,2 @@
+case_id,difficulty,edge_type,first_pass_ok,json_repair_ok,reprompt_ok,final_ok,error_category,error,think_leak,latency_s,tokens_in,tokens_out,overall_ok,task_score,violations_exact,violations_f1,raw_output
+G001,easy,,True,False,False,True,,,False,144.801,2607,61,0.0,0.0,0.0,0.0,"{\n  ""violations"": [""R2""],\n  ""overall"": ""fail"",\n  ""missing_info"": [""activity""],\n  ""explanation"": ""R2 applies to Snowflake role access. The data owner and approver are present, but activity is missing, so activity is needed.""\n}"

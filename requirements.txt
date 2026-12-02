@@ -1,0 +1,5 @@
+pydantic>=2.5
+jinja2>=3.1
+pyyaml>=6.0
+requests>=2.31
+tokenizers>=0.19        # Qwen tokenizer for token_count.py (downloads tokenizer.json from Hugging Face once)
