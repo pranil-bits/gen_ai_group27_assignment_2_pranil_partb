@@ -45,7 +45,7 @@ The latest saved full runs evaluated 20 synthetic golden cases per stage in **is
 | DeepSeek V4.1 Flash / OpenRouter | Validator (1.0.0) | 100% / 100% | Violation F1 1.0000 | 3.772 / 4.507 | 2,738 / 691 |
 | DeepSeek V4.1 Flash / OpenRouter | Summarizer (1.0.0) | 80% / 100% | Summary score 0.9875 | 5.471 / 13.186 | 3,149 / 1,100 |
 | GPT-OSS 20B / Groq | Extractor (1.0.0) | 100% / 100% | Field score 0.9621 | 1.127 / 2.285 | 2,756 / 170 |
-| GPT-OSS 20B / Groq | Classifier (1.1.0) | 95% / 100% | Accuracy 0.8500 | 1.023 / 1.792 | 3,136 / 177 |
+| GPT-OSS 20B / Groq | Classifier (1.1.0) | 100% / 100% | Accuracy 0.8500 | 0.975 / 1.465 | 2,978 / 167 |
 | GPT-OSS 20B / Groq | Validator (1.0.0) | 100% / 100% | Violation F1 1.0000 | 0.975 / 2.260 | 2,625 / 142 |
 | GPT-OSS 20B / Groq | Summarizer (1.0.0) | 90% / 100% | Summary score 0.9875 | 0.846 / 2.177 | 2,783 / 176 |
 
@@ -55,9 +55,20 @@ Across all four stages, the saved runs used:
 |---|---:|---:|---|
 | Qwen3-8B | 215,792 | 7,606 | Local inference; no API token charge (electricity not included). |
 | DeepSeek V4.1 Flash | 249,945 | 65,170 | **$0.124 actual charge**, as shown on the OpenRouter billing page. The configured zero price is a placeholder and does not reflect this charge. |
-| GPT-OSS 20B | 226,007 | 13,299 | Approximately **$0.04321**, estimated using Groq's published rates of $0.17/M input and $0.36/M output tokens; not an account invoice. |
+| GPT-OSS 20B | 222,850 | 13,093 | Approximately **$0.04260**, estimated using Groq's published rates of $0.17/M input and $0.36/M output tokens; not an account invoice. |
 
-These are small, synthetic-set results and should be treated as indicative, not production guarantees. Notable errors include Qwen validator's 0.60 violation F1 and one DeepSeek extractor case that remained invalid after re-prompting (G012). GPT-OSS classifier and summarizer each had one first-pass invalid response, repaired on re-prompt. See `eval/results/per_case/` for the case-level records and `PartB_Submission_Report.docx` in the parent folder for the detailed report.
+These totals use the latest full-stage results with classifier v1.1.0; the separate v1.0.0 A/B run below is not included.
+
+**Classifier prompt-version A/B test:** GPT-OSS 20B evaluated both versions on the same 20 cases in isolated mode.
+
+| Version | Valid first/final | Category / priority / route accuracy | p50 / p95 (s) | Avg tokens in/out | Estimated cost |
+|---|---:|---:|---:|---:|---:|
+| 1.0.0 | 90% / 100% | 0.85 / 0.95 / 0.95 | 1.107 / 2.188 | 2,771 / 197 | $0.0108 |
+| 1.1.0 | 100% / 100% | 0.85 / 1.00 / 0.95 | 0.975 / 1.465 | 2,978 / 167 | $0.0113 |
+
+On this small test, v1.1 improved first-pass validity and priority accuracy, but not category or route accuracy. Cost is estimated using Groq's published rates, not an account invoice. The case-level results are `eval/results/per_case/gpt-oss-20b__ticket_classifier__1.0.0__isolated.csv` and `eval/results/per_case/gpt-oss-20b__ticket_classifier__1.1.0__isolated.csv`.
+
+These are small, synthetic-set results and should be treated as indicative, not production guarantees. Other notable errors include Qwen validator's 0.60 violation F1 and one DeepSeek extractor case that remained invalid after re-prompting (G012). GPT-OSS summarizer had two first-pass invalid responses, both repaired on re-prompt. See `eval/results/per_case/` for the case-level records and `PartB_Submission_Report.docx` in the parent folder for the detailed report.
 
 ## Workflow and architecture
 
@@ -146,8 +157,8 @@ Useful commands:
 python eval\evaluate.py --model mock-noisy --golden data\golden_set.template.jsonl
 
 # Compare classifier prompt versions on the same model and golden set
-python eval\evaluate.py --model qwen3-8b --golden data\golden_set.jsonl --prompts ticket_classifier --prompt-version ticket_classifier=1.0.0
-python eval\evaluate.py --model qwen3-8b --golden data\golden_set.jsonl --prompts ticket_classifier --prompt-version ticket_classifier=1.1.0
+python eval\evaluate.py --model gpt-oss-20b --golden data\golden_set.jsonl --prompts ticket_classifier --prompt-version ticket_classifier=1.0.0 --mode isolated
+python eval\evaluate.py --model gpt-oss-20b --golden data\golden_set.jsonl --prompts ticket_classifier --prompt-version ticket_classifier=1.1.0 --mode isolated
 
 # Evaluate a model's own outputs through the chained pipeline
 python eval\evaluate.py --model qwen3-8b --mode pipeline
@@ -171,7 +182,7 @@ python eval\evaluate.py --model qwen3-8b --show-prompt
 | Latency | Per-case p50/p95; includes repair/re-prompt calls |
 | Tokens and cost | Provider-reported token counts and configured price; hosted costs must be verified against provider billing |
 
-An invalid final response scores zero for its task metric. Mock-model results test the harness only and must not be presented as model-performance results. The full classifier prompt-version A/B comparison has not yet been run; current classifier results use prompt v1.1.0.
+An invalid final response scores zero for its task metric. Mock-model results test the harness only and must not be presented as model-performance results. The classifier prompt-version A/B test was run on GPT-OSS 20B; the version change has not been tested on Qwen3-8B or DeepSeek V4.1 Flash.
 
 The project conventions set response SLAs to P1=1 hour, P2=4 hours, P3=24 hours, and P4=96 hours, and define routing, category boundaries, priority thresholds, and rules R1-R6. See `schemas/common.py` and `schemas/rules.py`. Confirm policy assumptions (including urgent RITM priority) with the appropriate owner before operational use.
 
