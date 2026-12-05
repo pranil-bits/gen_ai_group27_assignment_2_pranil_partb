@@ -14,6 +14,7 @@ output_schema: schemas.summary.HandoffNote
 default_params: {temperature: 0.0, max_tokens: 700, seed: 42}
 model_variants:
   qwen3-8b: {think: false, json_mode: true}
+  deepseek-v4-1-flash: {json_mode: true, params: {max_tokens: 1500}}
   deepseek-r1-distill-qwen-7b: {strip_think_tags: true, json_mode: false, params: {max_tokens: 2500}}
   gpt-oss-20b: {think: low, reasoning_effort: low, json_mode: false, params: {max_tokens: 1500}}
 created_at: "2026-11-29"
@@ -91,7 +92,7 @@ components:
           }
         }
       output: |
-        {"headline":"Snowflake role request needs environment","summary":"The analyst team requests BI_READER on SALES_MART.REPORTING. The request is routed to DPS at P4, but the target environment is not stated, so the role grant cannot be safely scoped yet.","next_steps":["Ask the requester to identify the target environment.","Confirm the role grant after the environment is supplied."],"missing_info":["environment"],"needs_followup":true}
+        {"headline":"BI_READER request needs details","summary":"The requester asks for the BI_READER role, but the exact Snowflake schema and target environment are missing. The request is routed to DPS at P4; confirm both details before the grant can be scoped.","next_steps":["Ask the requester for the target environment.","Ask for the exact Snowflake schema."],"missing_info":["environment","exact schema"],"needs_followup":true}
     - input: |
         {
           "ticket": {

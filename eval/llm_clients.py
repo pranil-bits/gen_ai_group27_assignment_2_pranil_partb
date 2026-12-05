@@ -35,7 +35,7 @@ class OllamaClient:
             body["think"] = variant["think"]            # false for qwen3, "low" for gpt-oss (needs a recent Ollama)
         for attempt in range(6):
             t0 = time.perf_counter()
-            r = self.requests.post(f"{self.base}/chat/completions", json=body, timeout=self.timeout)
+            r = self.requests.post(f"{self.base}/api/chat", json=body, timeout=self.timeout)
             latency = time.perf_counter() - t0
             if r.status_code != 429:
                 break

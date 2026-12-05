@@ -14,6 +14,7 @@ output_schema: schemas.extraction.ExtractedFacts
 default_params: {temperature: 0.0, max_tokens: 700, seed: 42}
 model_variants:
   qwen3-8b: {think: false, json_mode: true}
+  deepseek-v4-1-flash: {json_mode: true, params: {max_tokens: 1500}}
   deepseek-r1-distill-qwen-7b: {strip_think_tags: true, json_mode: false, params: {max_tokens: 2500}}
   gpt-oss-20b: {think: low, reasoning_effort: low, json_mode: false, params: {max_tokens: 1500}}
 created_at: "2026-11-29"
@@ -149,7 +150,7 @@ components:
           "activity": null,
           "ledger": null,
           "service_account": null,
-          "change_number": "CHG1234567",
+          "change_number": null,
           "architecture_guild_approval": "not_mentioned",
           "environment": "unknown",
           "objects": {
